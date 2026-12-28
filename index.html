@@ -24,8 +24,10 @@ summary{cursor:pointer}a{color:#204c39}footer{margin-top:24px;display:flex;flex-
 progress{width:100%;height:8px;accent-color:#cafa92}.sticky{position:sticky;top:0;background:#f6f5ef;z-index:2;padding:8px 0}
 .tick{text-align:left;width:100%;background:none;padding:0;display:flex;gap:12px;align-items:center}.box{border:2px solid #b1c5b6;min-width:32px;height:32px;border-radius:50%;text-align:center;line-height:28px}.checked .box{background:#23573f;color:white;border-color:#23573f}.checked{background:#edf5e6}
 .rx{font-weight:750;color:#286344;margin-top:8px}.log{width:100%;background:#f1f3ee;margin-top:8px;cursor:text}.primary{width:100%;margin-top:14px}input[type=checkbox]{vertical-align:middle;min-height:0;width:20px;height:20px}button:disabled{opacity:.55}
+#clock{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#122720;color:white;padding:8px 12px;border-radius:16px;z-index:5;width:min(94%,450px);font-variant-numeric:tabular-nums;box-shadow:0 6px 25px #0003}#clock[hidden]{display:none}#clock button{color:#122720}main{padding-bottom:115px}.rest{margin-top:9px;font-size:14px}.log{margin-bottom:5px}
 </style>
 <main id="root"></main>
+<aside class="row" id="clock" hidden><b id="remaining" role="timer"></b><button onclick="extend()">+15s</button><button onclick="timer(0)">Close</button></aside>
 <script>
 const root=document.querySelector('main'),key='bars_2027_jan_v1'
 let data={},failed=false
@@ -35,8 +37,8 @@ const now=new Date(),today=Math.round((Date.UTC(now.getFullYear(),now.getMonth()
 let week=today<2?0:Math.min(4,1+Math.floor((today-2)/7))
 const phases=[
 ['Dec 26–27','Full-body strength','Saturday gym session. Leave two clean reps in reserve on each lift. Rest Sunday before Monday’s weighted pull-ups and dips.'],
-['Dec 28 – Jan 3','Set a baseline','Leave 2–3 good reps in the tank. Choose loads you can repeat with full range. Rest Wednesday and the weekend.'],
-['Jan 4–10','Build volume','Finish most work sets with 1–2 reps left. Keep last week’s load when adding a set. No max attempts.'],
+['Dec 28 – Jan 3','Set a baseline','Leave 2–3 good reps in the tank. Choose loads you can repeat with full range. Recover Wednesday and Sunday. Saturday skills are optional.'],
+['Jan 4–10','Build strength','Finish most work sets with 1–2 reps left. Add reps before adding weight. No max attempts.'],
 ['Jan 11–17','Beat your baseline','Keep 1–2 reps in reserve. Add a clean rep where you can. If skiing this week, use the travel schedule below.'],
 ['Jan 18–22','Arrive fresh','Leave 3–4 reps in reserve. Keep the skills easy. Thursday and Friday off before coaching on Saturday.']]
 const workouts={
@@ -54,36 +56,67 @@ A:['Upper strength','45–50 min','Rest 2 minutes between sets of weighted pull-
 ['Plate-loaded seated row',[3,3,3,1],'8–12','Stay upright. Pull toward your lower ribs, pause for 1 second and return over 2 seconds. Rest 90 sec.','Seated row'],
 ['Incline dumbbell press',[3,3,3,1],'8–12','Set the bench to about 30°. Leave 1–2 reps in reserve during build weeks and 3–4 in week 4. Rest 90 sec. Log kg per hand.','Incline press'],
 ['Dumbbell lateral raise',[3,3,3,1],'12–20','Control the lowering. Rest 60 sec.']]],
-B:['Legs & core','35–45 min','Rest 2 minutes on the first two lifts and 60–90 seconds on the rest. Use pain-free ranges throughout.',[
-['Hack squat',[3,4,4,2],'6–10','Choose a depth where your hip feels comfortable. Leg press also works.','Hack squat'],
-['Romanian deadlift',[3,3,3,2],'6–10','Hips back, weights close. Stop before your back rounds.','RDL'],
-['Leg extension',[1,2,2,1],'10–15','Pause at the top.'],
-['Seated leg curl',[2,2,2,1],'10–15','Slow return.'],
-['Standing calf raise',[2,3,3,1],'10–15','Pause low and high.'],
-['Tuck L-sit',[3,4,4,2],'6–10 sec','Use parallel bars. If the hip pinches or cramps, switch to a 20-second plank. Rest 45 sec.']]],
-C:['Bar skills & upper body','40–45 min','Park or gym. Take 90 seconds between strength sets and 60 seconds for accessories. Keep skill practice under 8 minutes.',[
-['Muscle-up practice',[2,3,3,1],'1 clean rep','At the park use a familiar band if needed. Rest 75 sec. At the gym do 3 crisp high pulls per set or 5 light pulldowns. No grinding.'],
-['Tuck front lever',[2,3,3,2],'5–8 sec','Start still. Tuck tighter or use a band if you swing. At the gym use a straight-arm cable pulldown hold. Rest 60 sec.'],
-['Strict chin-up',[2,3,3,1],'6–10','Use assistance to keep the reps clean. Gym alternative is an underhand pulldown.','Chin-up'],
-['Incline dumbbell press',[2,3,3,1],'8–12','At the park do straight-bar dips for 6–10 if comfortable.','Incline press'],
-['Australian pull-up',[2,3,3,1],'8–15','Use a low bar or gym straps. Walk feet forward to increase difficulty.'],
-['Push-up',[2,2,2,1],'10–20','Full depth and push all the way through. Elevate feet if too easy.'],
-['Pike push-up',[2,2,2,1],'6–10','Hips high. Lower slowly between and slightly ahead of your hands. Use a seated press if needed.']]],
-D:['Lower body & arms','35–45 min','Rest 90 seconds after both legs or a set of hip thrusts. Take 60–75 seconds for accessories. Alternate curls and extensions.',[
-['Split squat',[2,3,3,1],'8–10 each','Use support. If your hip complains, substitute a comfortable leg press for 10–12.','Split squat'],
-['Hip thrust',[2,3,3,1],'8–12','Pause at the top as in your coach’s single-leg work.'],
-['Leg press',[1,2,2,1],'10–15','If already used above, do leg extensions here.'],
-['Lying leg curl',[2,3,3,1],'10–15','Control the full return.'],
-['Hammer curl',[2,3,3,1],'8–12','Keep elbows still.'],
-['Rope pressdown',[2,3,3,1],'10–15','Finish each rep without moving your shoulders.'],
-['Side plank',[2,2,2,1],'20–30 sec each','Build lateral tension for the flag. Keep feet supported and skip jumping flag attempts.']]]}
-const schedule=()=>week===0?[[0,'F']]:week===4?[...(data.ski&&data['3C0']?[]:[[23,'A']]),[24,'B'],[25,'C']]:week===3&&data.ski?[[20,'A'],[22,'C']]:[0,1,3,4].map((n,i)=>[2+(week-1)*7+n,'ABCD'[i]])
+B:['Legs & core','45–50 min','Use comfortable hip ranges. Rest two minutes on squats and hinges. Pair calves with crunches if short on time.',[
+['Hack squat or leg press',[3,3,3,2],'6–10','Keep your pelvis stable and use a pain-free depth. Log which machine you use.'],
+['Romanian deadlift',[3,3,3,2],'8–10','Keep weights close and stop before your back rounds.'],
+['Leg extension',[2,2,2,1],'10–15','Pause at the top.'],
+['Seated leg curl',[3,3,3,1],'10–15','Control the return.'],
+['Standing calf raise',[3,3,3,1],'12–15','Pause low and high.'],
+['Kneeling cable crunch',[3,3,3,2],'10–15','Curl your ribs toward your hips. Keep your hips still.']]],
+G:['Upper body · Gym','45–50 min','Use the cable station if the bar is unsuitable. Stop skill holds before you swing.',[
+['Tuck front lever or cable hold',[3,3,3,2],'8–10 sec','Hold still in a tight tuck. At the cable station hold a straight-arm pulldown near your thighs.'],
+['Chin-up or underhand pulldown',[3,3,3,2],'6–10','Use full range without swinging. Log the variation with your load.'],
+['Flat dumbbell bench press',[3,3,3,2],'8–12','Control the descent. Log weight per hand.'],
+['Seated cable row',[3,3,3,1],'8–12','Sit upright and pull toward the lower ribs without rocking.'],
+['Seated dumbbell shoulder press',[3,3,3,1],'8–10','Keep ribs down and use a comfortable grip.'],
+['Cable chest fly',[2,2,2,1],'12–15','Maintain a soft bend in both elbows.'],
+['Rear delt fly',[3,3,3,1],'12–20','Reverse pec deck or cables. Keep your shoulders down.']]],
+P:['Upper body · Park','50–55 min','Bring a band. Start with clean skill attempts. Move on if you lose control.',[
+['Muscle-up',[3,3,3,1],'1–3','Use a familiar band if needed. No grinding through the transition.'],
+['Tuck front lever',[3,3,3,2],'5–10 sec','Tighten the tuck or use assistance. Start still and stop before you swing.'],
+['Strict chin-up',[3,3,3,2],'8–12','Use assistance if you need it to keep full range.'],
+['Straight-bar dip',[3,3,3,2],'8–15','Use parallel bars if the straight bar feels awkward.'],
+['Feet-elevated Australian row',[3,3,3,1],'10–15','Use a stable foot support or keep heels on the ground. Pause at the top.'],
+['Archer push-up',[2,2,2,1],'6–10 per side','Shift over the working hand. Bend the assisting arm as needed.'],
+['Elevated pike push-up',[3,3,3,1],'6–10','Keep hips high. Put feet on the ground if necessary.'],
+['Band pull-apart',[3,3,3,1],'15–25','Light band, straight arms and a controlled return.']]],
+D:['Lower body & arms','45–50 min','Rest after both legs. Alternate curls and extensions as a superset, then rest 60 seconds after each pair.',[
+['Dumbbell Bulgarian split squat',[3,3,3,1],'8–10 per leg','Use a stable low bench. If your hip complains, do leg extensions instead.'],
+['Hip thrust',[2,2,2,1],'8–12','Machine or barbell. Pause at the top.'],
+['Leg press',[2,2,2,1],'10–15','Keep your hips down and control the lowering.'],
+['Lying leg curl',[3,3,3,1],'10–15','Use the seated machine if needed.'],
+['Incline dumbbell curl',[3,3,3,1],'8–12','Pair A · Keep elbows still. Go straight to overhead extensions.'],
+['Overhead cable triceps extension',[3,3,3,1],'10–15','Pair B · Keep upper arms steady. Return to curls after resting.'],
+['Side plank',[3,3,3,1],'30–45 sec per side','Keep hips level. Rest after both sides.']]],
+S:['Optional skills','15–20 min','Easy practice only. Skip if tired. These do not count toward your weekly target.',[
+['Wrist and shoulder mobility',1,'4 min','Gentle wrist rocks and shoulder circles.'],
+['Handstand balance',1,'5 min','Short comfortable attempts near a wall. Rest freely.'],
+['Easy tuck front lever',1,'4 min','Brief controlled holds with assistance. Skip if no suitable bar.'],
+['Hamstring mobility',1,'3 min','Gentle stretches on both sides. Stay comfortable.']]]}
+const rests={F:[90,90,90,75,60,60],A:[45,120,120,90,90,60],B:[120,120,75,75,60,60],G:[60,90,90,90,90,60,60],P:[90,60,90,90,75,75,75,45],D:[90,90,90,60,0,60,45],S:[]}
+const venue=(w=week)=>data['venue'+w]==='P'?'P':'G'
+const skills=()=>week>=1&&week<=3&&!(week===3&&data.ski)
+const schedule=()=>week===0?[[0,'F']]:week===4?[...(data.ski&&(data['3C0']||countFor(3,'G')||countFor(3,'P'))?[]:[[23,'A']]),[24,'B'],[25,venue()]]:week===3&&data.ski?[[20,'A'],[22,venue()]]:[0,1,3,4].map((n,i)=>[2+(week-1)*7+n,['A','B',venue(),'D'][i]])
+const countFor=(w,c)=>workouts[c][3].some((_,i)=>data[w+c+i])
 const date=n=>new Date(2026,11,26+n).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})
 const id=c=>week+c
 const count=c=>workouts[c][3].filter((_,i)=>data[id(c)+i]).length
 const complete=c=>count(c)===workouts[c][3].length
 const logKey=(w,c,i)=>'log'+w+c+i
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+function timer(seconds){data.until=seconds?Date.now()+seconds*1000:0;save();tick()}
+function extend(){data.until=Math.max(data.until||0,Date.now())+15000;save();tick()}
+function tick(){
+ const clock=document.getElementById('clock')
+ clock.hidden=!data.until
+ if(!data.until)return
+ const seconds=Math.max(0,Math.ceil((data.until-Date.now())/1000))
+ document.getElementById('remaining').textContent=seconds?'Rest '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'):'Rest done ✓'
+}
+if(data.until<Date.now()-60000)data.until=0
+tick();setInterval(tick,250)
+function switchVenue(c){data['venue'+week]=c;save();timer(0);openDay(c)}
+const tracked=(c,i)=>!({A:[0],F:[2],P:[0,1,2,3,4,5,6,7],D:[6],S:[0,1,2,3]}[c]||[]).includes(i)
 function home(w=week){
 week=w
 const [range,title,note]=phases[w],list=schedule(),n=list.filter(([,c])=>complete(c)).length
@@ -95,20 +128,29 @@ ${failed?'Storage unavailable. Changes may not persist.':''}
 ${w===3?`<article><label><input type="checkbox" ${data.ski?'checked':''} onchange="data.ski=this.checked;save();home()"> Ski trip Jan 11–14</label>${data.ski?'<p>Fri and Sun upper only if recovered. Skip Sunday if tired. If you train Sunday, skip Monday’s upper session in week 4. No make-up leg work.</p>':''}</article>`:''}
 ${w===4&&data.ski?'<p>If you trained Sunday, skip Monday. Keep Tuesday light and train Wednesday only if recovered.</p>':''}
 ${list.map(([d,c])=>`<button class="session ${next?.[1]===c?'next':''}" onclick="openDay('${c}')"><div class="date ${complete(c)?'done':''}"><small>${date(d).split(' ')[0]}</small>${date(d).split(' ')[1]}</div><span><small>${date(d).slice(4)} · ${workouts[c][1]}</small><b>${workouts[c][0]}</b><small>${complete(c)?'Complete':count(c)?count(c)+' of '+workouts[c][3].length+' exercises':d===today?'Today':next?.[1]===c?'Up next':'View session'}</small></span>›</button>`).join('')}
-<details><summary>How to progress</summary><p>Keep the same variation. Add one clean rep at a time. When every set hits the top with 1–2 reps left, add the smallest weight increment next build session. For pull-ups and dips try 1–2.5 kg. Use less load or assistance if you miss the minimum.</p><p>Log just the load and reps on priority lifts. Include the exercise name if you swap movements. Check off each exercise once all sets are done.</p><p>Only count controlled working sets. In full weeks 2 and 3 you have 11 chest, 12 back, 11 quad and 8 hamstring sets, plus shoulders, glutes, arms and core. Travel and taper weeks deliberately reduce volume.</p></details>
-<details><summary>My strength log</summary>${'ABCD'.split('').map(c=>workouts[c][3].map(([name,,,,track],i)=>{if(!track)return '';let lines=[1,2,3,4].filter(k=>data[logKey(k,c,i)]).map(k=>'Week '+k+' · '+esc(data[logKey(k,c,i)])).join('<br>');return lines?'<p><b>'+name+'</b><br>'+lines+'</p>':''}).join('')).join('')}<small>Optional entries appear here. Saved in this browser on this device only.</small></details>
+${skills()?`<article><b>Wednesday & Sunday · Recovery</b><p>Wednesday · 8,000–12,000 easy steps if comfortable. Optional yoga or mobility. Sunday · Rest.</p><button onclick="openDay('S')">Saturday · Optional skills ${complete('S')?'✓':'→'}</button></article>`:''}
+<details><summary>How to progress</summary><p>Keep the same variation. Add one clean rep at a time. When every set hits the top with 1–2 reps left, add the smallest weight increment next build session. For pull-ups and dips try 1–2.5 kg. Use less load or assistance if you miss the minimum.</p><p>Log any lift you want to compare. For dumbbells use kg per hand. Tap Rest after each set. Include the exercise name if you swap movements. Check off each exercise once all sets are done.</p><p>Only count controlled working sets. In full weeks 1–3 you have 11 chest, 12 back, 10 quad and 9 hamstring sets, plus shoulders, glutes, arms and core. Travel and taper weeks deliberately reduce volume.</p></details>
+<details><summary>My strength log</summary>${'FABGPD'.split('').map(c=>workouts[c][3].map(([name],i)=>{if(!tracked(c,i))return '';let lines=(c==='F'?[0]:[1,2,3,4]).filter(k=>data[logKey(k,c,i)]).map(k=>'Week '+k+' · '+esc(data[logKey(k,c,i)])).join('<br>');return lines?'<p><b>'+name+'</b><br>'+lines+'</p>':''}).join('')).join('')}${[1,2,3,4].map(w=>[2,3].map(i=>data[logKey(w,'C',i)]?`<p>Earlier upper session · Week ${w} · ${i===2?'Chin-up':'Incline press'} · ${esc(data[logKey(w,'C',i)])}</p>`:'').join('')).join('')}<small>Optional entries appear here. Saved in this browser on this device only.</small></details>
 <footer><a href="hybrid.html">Luka Hybrid</a><a href="legacy.html">Coach archive</a></footer>`
 window.scrollTo(0,0)}
 function openDay(c){
-let [name,time,note,moves]=workouts[c],d=schedule().find(x=>x[1]===c)[0]
+let [name,time,note,moves]=workouts[c],d=c==='S'?7+(week-1)*7:schedule().find(x=>x[1]===c)[0]
 root.innerHTML=`<div class="sticky row"><button onclick="home()">← Week</button><b id="score"></b></div>
 <div class="hero"><div class="tag">${date(d)} · ${time}</div><h1>${name}</h1><p>${note}</p></div>
-<h2>Warm up · 5 minutes</h2><p>${'AC'.includes(c)?'Warm wrists and shoulders, then 6 scapular pulls and 8 easy push-ups.':'Start with easy walking, 8 squats and 8 hip hinges.'} Build up to your first loaded lift with lighter sets. Stop any movement that brings on pain.</p>
-${week?'<p>'+phases[week][2].split('.')[0]+'.</p>':''}
-${moves.map(([title,sets,reps,hint,track],i)=>{
-let prev='';for(let j=week-1;j>0;j--)if(data[logKey(j,c,i)]){prev='Week '+j+' · '+esc(data[logKey(j,c,i)]);break}
+${'GP'.includes(c)?`<nav aria-label="Training location">${['G','P'].map(x=>`<button aria-pressed="${c===x}" class="${c===x?'on':''}" onclick="switchVenue('${x}')">${x==='G'?'Gym':'Park'}</button>`).join('')}</nav>`:''}
+${c==='S'?'':`<h2>Warm up · 5 minutes</h2><p>${'AGP'.includes(c)?'Warm wrists and shoulders, then 6 scapular pulls and 8 easy push-ups.':'Start with easy walking, 8 squats and 8 hip hinges.'} Build up to your first loaded lift with lighter sets. Stop any movement that brings on pain.</p>`}
+${week&&c!=='S'?'<p>'+phases[week][2].split('.')[0]+'.</p>':''}
+${moves.map(([title,sets,reps,hint],i)=>{
+const track=tracked(c,i),seconds=rests[c][i]
+let prev=''
+for(let j=week-1;j>=0;j--){
+ const source=j===0?'F':c
+ const idx=workouts[source][3].findIndex(m=>m[0]===title)
+ const val=data[logKey(j,source,idx)]
+ if(val){prev=(j?'Week '+j:'Dec 26')+' · '+esc(val);break}
+}
 const k=logKey(week,c,i)
-return `<article class="${data[id(c)+i]?'checked':''}"><button class="tick" aria-pressed="${!!data[id(c)+i]}" onclick="toggle(this,'${c}',${i})"><span class="box">${data[id(c)+i]?'✓':''}</span>${title}</button><div class="rx">${Array.isArray(sets)?sets[week-1]:sets} × ${reps}</div><p>${hint}</p>${track?`<small>${prev||'Optional · weight and reps'}</small><input class="log" aria-label="${title} result" value="${esc(data[k]||'')}" placeholder="e.g. +5 kg · 6/6/5" oninput="data['${k}']=this.value;save()">`:''}</article>`}).join('')}
+return `<article class="${data[id(c)+i]?'checked':''}"><button class="tick" aria-pressed="${!!data[id(c)+i]}" onclick="toggle(this,'${c}',${i})"><span class="box">${data[id(c)+i]?'✓':''}</span>${title}</button><div class="rx">${Array.isArray(sets)?sets[week-1]:sets} × ${reps}</div><p>${hint}</p>${track?`<small>${prev||'Optional · weight and reps'}</small><input class="log" aria-label="${title} result" value="${esc(data[k]||'')}" placeholder="e.g. +5 kg · 6/6/5" oninput="data['${k}']=this.value;save()">`:''}${seconds?`<button class="rest" onclick="timer(${seconds})">Rest · ${seconds}s</button>`:''}</article>`}).join('')}
 <button class="primary" onclick="home()">Back to week</button>`
 score(c);window.scrollTo(0,0)}
 function score(c){document.getElementById('score').textContent=complete(c)?'Session complete ✓':count(c)+' / '+workouts[c][3].length+' done'}
